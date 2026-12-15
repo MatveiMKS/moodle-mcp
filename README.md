@@ -83,3 +83,7 @@ Le point d'accès MCP est `http://<hôte>:8000/mcp`. Il faut l'exposer en HTTPS 
 | `webservicesnotenabled` / `enablewsdescription` | Web services désactivés : seul le service mobile est utilisable, passez par l'option B |
 | `accessexception` sur un outil | Fonction non autorisée par le service mobile pour votre rôle |
 | Téléchargement refusé | Le fichier n'est pas visible pour vous, ou l'URL ne vient pas du LMS |
+
+## Licence
+
+MIT, voir [LICENSE](LICENSE).
