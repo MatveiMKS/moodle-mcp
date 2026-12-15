@@ -103,11 +103,14 @@ PY configure.py check
 Ask which apps they use (Claude Code, Claude Desktop, or both) if you don't know.
 
 **Claude Code**: `PY configure.py claude-code` prints the command. Run it. If `claude` is not on PATH, look
-for it in `~/.local/bin/claude` (`claude.exe` on Windows). Then `claude mcp get moodle-unice` should show
+for it in `~/.local/bin/claude` (`claude.exe` on Windows). If it says `moodle-unice` already exists, check it with
+`claude mcp get moodle-unice`; if it points to another folder, ask the user, then `claude mcp remove moodle-unice -s user`
+and add it again. Then `claude mcp get moodle-unice` should show
 `Connected`. The tools appear in **new** Claude Code sessions.
 
 **Claude Desktop**: `PY configure.py desktop --dry-run` to see which config file will be used, then
-`PY configure.py desktop`. Config locations it handles:
+`PY configure.py desktop`. If it reports that `moodle-unice` already exists and points elsewhere (an older
+install), ask the user before rerunning with `--replace`. Config locations it handles:
 - Windows, Microsoft Store build: `%LOCALAPPDATA%\Claude-Data\claude_<id>\claude_desktop_config.json`
   (newer), or `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude\` (older)
 - Windows, classic installer: `%APPDATA%\Claude\claude_desktop_config.json`

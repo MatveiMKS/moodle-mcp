@@ -5,7 +5,8 @@ Helper commands for setting up moodle-mcp (meant to be run by a person or an AI 
   python configure.py token "moodlemobile://token=..."   decode the link (or take a raw 32-char token)
                                                 and save MOODLE_TOKEN to .env (never printed)
   python configure.py check                     call core_webservice_get_site_info with the saved token
-  python configure.py desktop [--dry-run]       add the server to Claude Desktop's config (backup made first)
+  python configure.py desktop [--dry-run] [--replace]   add the server to Claude Desktop's config (backup made
+                                                first; --replace overwrites an entry pointing elsewhere)
   python configure.py claude-code               print the `claude mcp add` command for Claude Code
 
 Run it with the virtualenv's Python (.venv/Scripts/python.exe on Windows, .venv/bin/python elsewhere),
@@ -126,7 +127,7 @@ def pick_desktop_config() -> Path:
     return cands[-1]
 
 
-def cmd_desktop(dry_run: bool) -> None:
+def cmd_desktop(dry_run: bool, replace: bool) -> None:
     py = venv_python()
     if not py.is_file():
         sys.exit(f"Virtualenv not found at {py}. Create it first (see AGENTS.md step 1).")
@@ -141,6 +142,12 @@ def cmd_desktop(dry_run: bool) -> None:
     if servers.get(SERVER_NAME) == entry:
         print(f"'{SERVER_NAME}' is already configured. Nothing to do.")
         return
+    old = servers.get(SERVER_NAME)
+    if old is not None:
+        print(f"'{SERVER_NAME}' already exists and points elsewhere: {json.dumps(old)}")
+        if not replace:
+            sys.exit("Not changed. Ask the user whether to replace it, then rerun with --replace.")
+        print("Replacing it (--replace).")
     servers[SERVER_NAME] = entry
     if dry_run:
         print("Dry run, would write mcpServers:", json.dumps(servers, indent=2))
@@ -172,7 +179,7 @@ def main(argv: list[str]) -> None:
     elif cmd == "check":
         cmd_check()
     elif cmd == "desktop":
-        cmd_desktop("--dry-run" in rest)
+        cmd_desktop("--dry-run" in rest, "--replace" in rest)
     elif cmd == "claude-code":
         cmd_claude_code()
     else:
