@@ -1,6 +1,7 @@
 """
 Helper commands for setting up moodle-mcp (meant to be run by a person or an AI agent).
 
+  python configure.py site https://lms.univ-cotedazur.fr/2027   set MOODLE_URL in .env (new academic year)
   python configure.py url                       print the launch.php URL the user must open in their browser
   python configure.py token "moodlemobile://token=..."   decode the link (or take a raw 32-char token)
                                                 and save MOODLE_TOKEN to .env (never printed)
@@ -61,6 +62,15 @@ def write_env(values: dict[str, str]) -> None:
 # --------------------------------------------------------------------------- #
 # Commands
 # --------------------------------------------------------------------------- #
+
+def cmd_site(url: str) -> None:
+    url = url.strip().rstrip("/")
+    if not url.startswith("https://"):
+        sys.exit("The Moodle URL must start with https://")
+    write_env({"MOODLE_URL": url})
+    print(f"MOODLE_URL={url} saved to {ENV_FILE}. The old token will not work on another site: get a new one "
+          "(python configure.py url, then token, then check).")
+
 
 def cmd_url() -> None:
     from get_token import launch_url
@@ -169,8 +179,15 @@ def main(argv: list[str]) -> None:
     if not argv or argv[0] in {"-h", "--help"}:
         print(__doc__)
         return
+    # Let .env provide MOODLE_URL (and the rest) to get_token / server, without overriding the environment.
+    for k, v in read_env().items():
+        os.environ.setdefault(k, v)
     cmd, rest = argv[0], argv[1:]
-    if cmd == "url":
+    if cmd == "site":
+        if not rest:
+            sys.exit("Usage: python configure.py site https://lms.univ-cotedazur.fr/<year>")
+        cmd_site(rest[0])
+    elif cmd == "url":
         cmd_url()
     elif cmd == "token":
         if not rest:

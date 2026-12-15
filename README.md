@@ -80,11 +80,29 @@ Le point d'accès MCP est `http://<hôte>:8000/mcp`. Il faut l'exposer en HTTPS 
 
 ⚠️ Ce mode n'a pas d'authentification. Quiconque connaît l'URL lit votre Moodle avec votre jeton. Ne l'exposez pas publiquement tel quel : gardez l'URL secrète et temporaire, ou placez-le derrière un proxy authentifié (par exemple Cloudflare Access). L'usage local (3a) n'a pas ce problème.
 
+## Renouveler le jeton
+
+Le jeton finit par ne plus marcher : durée de validité fixée par l'université (visible dans la colonne « valide jusqu'au » de Profil > Préférences > Clés de sécurité, `/user/managetoken.php`), révocation sur cette page, changement de mot de passe, ou **nouvelle année universitaire**. Les outils renvoient alors « Jeton Moodle invalide », avec la marche à suivre.
+
+**Le plus simple :** demandez à votre agent « Renouvelle mon jeton Moodle en suivant AGENTS.md ».
+
+**À la main**, depuis le dossier du serveur (`PY` = Python du venv) :
+
+```bash
+PY configure.py url                     # ouvrir l'adresse comme à l'installation (onglet Réseau, en-tête location)
+PY configure.py token "moodlemobile://token=…"
+PY configure.py check
+```
+
+Aucune config Claude n'est à modifier : seul `.env` change. Redémarrez Claude Desktop (ou ouvrez une nouvelle session Claude Code) pour que le serveur relise le jeton.
+
+**Nouvelle année universitaire :** l'adresse du LMS contient l'année (`/2026`). Quand la nouvelle plateforme ouvre (par exemple `/2027`), l'ancien jeton n'y est pas valable. Lancez d'abord `PY configure.py site https://lms.univ-cotedazur.fr/2027`, puis les trois commandes ci-dessus.
+
 ## Dépannage
 
 | Erreur | Cause probable |
 |---|---|
-| `invalidtoken` | Jeton faux ou révoqué : refaites l'étape 2 |
+| `invalidtoken` / « Jeton Moodle invalide » | Jeton expiré, révoqué, ou d'une autre année : voir « Renouveler le jeton » |
 | `nopermissiontoviewgrades` | Le carnet de notes est caché aux étudiants. `get_grades` lit alors les notes des devoirs |
 | `webservicesnotenabled` / `enablewsdescription` | Web services désactivés : seul le service mobile est utilisable, passez par l'option B |
 | `accessexception` sur un outil | Fonction non autorisée par le service mobile pour votre rôle |

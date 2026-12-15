@@ -12,7 +12,10 @@ Serveur MCP (Python) qui connecte Claude au Moodle de l'Université Côte d'Azur
   get_submission_status, get_grades, get_forum_discussions, get_discussion_posts, search_files, download_file.
 - `get_token.py` : URL de lancement de l'appli mobile (`admin/tool/mobile/launch.php?service=moodle_mobile_app&passport=…&urlscheme=moodlemobile`)
   et décodage de `moodlemobile://token=<base64>` (format `signature:::token[:::privatetoken]`).
-- `configure.py` : commandes d'installation (`url`, `token`, `check`, `desktop`, `claude-code`), utilisées par AGENTS.md.
+- `configure.py` : commandes d'installation (`site`, `url`, `token`, `check`, `desktop`, `claude-code`), utilisées par AGENTS.md.
+  Il charge `.env` dans l'environnement (sans l'écraser), donc `MOODLE_URL` peut y être changé pour une nouvelle année.
+- Jeton invalide (`invalidtoken`, aussi renvoyé en JSON par pluginfile.php) : `server.py` remplace l'erreur brute par
+  `INVALID_TOKEN_MSG`, qui explique comment renouveler le jeton.
 
 ## Fonctionnement
 - Les appels passent par `POST {MOODLE_URL}/webservice/rest/server.php` (wstoken, wsfunction, moodlewsrestformat=json).

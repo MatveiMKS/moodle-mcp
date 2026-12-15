@@ -89,9 +89,25 @@ def _flatten(value: Any, prefix: str = "") -> dict[str, Any]:
     return out
 
 
+_HERE = Path(__file__).resolve().parent
+_PY = r".venv\Scripts\python" if os.name == "nt" else ".venv/bin/python"
+TOKEN_HELP = (
+    f"Pour obtenir un nouveau jeton (environ 1 minute), dans {_HERE} : "
+    f"lancez `{_PY} configure.py url`, ouvrez l'adresse dans le navigateur où vous êtes connecté au LMS "
+    "(outils de développement, onglet Réseau, en-tête location de launch.php), puis "
+    f"`{_PY} configure.py token \"moodlemobile://token=…\"` et `{_PY} configure.py check`. "
+    "Aucune config Claude n'est à modifier. Détails : README.md, section « Renouveler le jeton »."
+)
+INVALID_TOKEN_MSG = (
+    "Jeton Moodle invalide : il a expiré ou a été révoqué (ou MOODLE_URL pointe vers une autre année du LMS). "
+    + TOKEN_HELP
+)
+MISSING_TOKEN_MSG = f"MOODLE_TOKEN n'est pas défini (fichier {_HERE / '.env'} absent ou vide). " + TOKEN_HELP
+
+
 async def call(function: str, **params: Any) -> Any:
     if not MOODLE_TOKEN:
-        raise MoodleError("MOODLE_TOKEN n'est pas défini. Voir README.md pour obtenir un jeton.")
+        raise MoodleError(MISSING_TOKEN_MSG)
     data = {
         "wstoken": MOODLE_TOKEN,
         "wsfunction": function,
@@ -103,6 +119,8 @@ async def call(function: str, **params: Any) -> Any:
     r.raise_for_status()
     res = r.json()
     if isinstance(res, dict) and "exception" in res:
+        if res.get("errorcode") == "invalidtoken":
+            raise MoodleError(INVALID_TOKEN_MSG)
         raise MoodleError(f"{function} -> {res.get('errorcode')}: {res.get('message')}")
     return res
 
@@ -439,7 +457,7 @@ async def download_file(fileurl: str, subfolder: str | None = None, return_text:
     search_files) dans MOODLE_DOWNLOAD_DIR. Si return_text est vrai, renvoie aussi le texte
     (PDF, txt, md, code…) pour pouvoir le lire directement."""
     if not MOODLE_TOKEN:
-        raise MoodleError("MOODLE_TOKEN n'est pas défini.")
+        raise MoodleError(MISSING_TOKEN_MSG)
     url = _ws_file_url(fileurl)
     filename = unquote(Path(urlparse(url).path).name) or "fichier"
     safe_sub = re.sub(r"[^\w\- .]", "_", subfolder).strip() if subfolder else ""
@@ -458,6 +476,8 @@ async def download_file(fileurl: str, subfolder: str | None = None, return_text:
     if "application/json" in ctype:
         msg = dest.read_text(errors="replace")[:500]
         dest.unlink(missing_ok=True)
+        if '"invalidtoken"' in msg:
+            raise MoodleError(INVALID_TOKEN_MSG)
         raise MoodleError(f"Téléchargement refusé par Moodle : {msg}")
 
     result: dict[str, Any] = {"path": str(dest), "bytes": dest.stat().st_size}

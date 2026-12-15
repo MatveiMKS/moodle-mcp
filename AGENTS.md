@@ -112,7 +112,7 @@ PY configure.py check
 ```
 
 `check` must print the site name, the user's name and `OK`. Errors:
-- `invalidtoken`: wrong or revoked token; redo step 2.
+- `invalidtoken` / "Jeton Moodle invalide": wrong, expired or revoked token, or a token from another year's site; redo step 2.
 - `MOODLE_TOKEN n'est pas défini`: `.env` is missing or empty.
 
 ## Step 4: register the server in the user's Claude apps (AGENT)
@@ -151,6 +151,20 @@ Tell the user:
 > for Claude Code, start a new session. Then ask something like "What are my upcoming Moodle deadlines?".
 
 If you can, verify yourself in a new session by calling the `get_site_info` tool.
+
+## Later: renewing the token / new academic year
+
+If the user asks to renew the token, or a tool returns "Jeton Moodle invalide" (Moodle `invalidtoken`):
+
+1. The installation already exists (usually `~/moodle-mcp`). Do **not** reinstall or touch the Claude configs:
+   only `.env` changes.
+2. New academic year? The LMS URL contains the year (`https://lms.univ-cotedazur.fr/2026`). If the user is on a
+   newer platform (ask them, or check which year's site they use), run `PY configure.py site <new URL>` first.
+3. Redo steps 2 and 3 (token from the browser, `configure.py token`, `configure.py check`).
+4. Tell the user to restart Claude Desktop / open a new Claude Code session so the server reloads `.env`.
+
+Possible causes to mention if asked: a token lifetime set by the university (shown as "valid until" on
+`/user/managetoken.php`), revocation on that page, a password change, or a new academic year.
 
 ## Reference
 
