@@ -2,6 +2,20 @@
 
 Connecte Claude (ou tout client MCP) à `https://lms.univ-cotedazur.fr/2026` via l'API web services de Moodle.
 
+## Installation en un prompt
+
+Ouvrez **Claude Code** (ou un autre agent de code qui a accès au terminal : Codex, Cursor…) et collez ce message :
+
+```text
+Installe pour moi le serveur MCP Moodle de l'Université Côte d'Azur : clone https://github.com/MatveiMKS/moodle-mcp puis suis exactement les instructions de son fichier AGENTS.md. Dis-moi au fur et à mesure ce que je dois faire moi-même.
+```
+
+C'est tout. L'agent clone le dépôt dans `~/moodle-mcp`, installe ce qu'il faut et l'ajoute à Claude Code et à Claude Desktop. Il ne vous demandera que deux choses :
+1. récupérer votre jeton Moodle dans le navigateur (environ 1 minute, il vous guide pas à pas) ;
+2. redémarrer Claude Desktop à la fin.
+
+Il ne vous demande jamais votre mot de passe. Un simple chat sans accès au terminal (claude.ai, onglet Chat de Claude Desktop) ne peut pas faire l'installation.
+
 ## Outils
 
 | Outil | Rôle |
@@ -18,14 +32,6 @@ Connecte Claude (ou tout client MCP) à `https://lms.univ-cotedazur.fr/2026` via
 | `download_file` | Télécharge un fichier et renvoie son texte (PDF, txt, code…) |
 
 Tous les outils sont en lecture seule : le serveur ne remet rien et ne poste rien.
-
-## Installation avec un agent IA (recommandé)
-
-Clonez le dépôt, ouvrez le dossier dans Claude Code (ou un autre agent de code) et demandez :
-
-> Installe ce serveur MCP en suivant AGENTS.md.
-
-L'agent installe tout et vous indique les deux seules choses à faire vous-même : récupérer le jeton dans votre navigateur (environ 1 minute) et redémarrer Claude Desktop. Il ne vous demande jamais votre mot de passe.
 
 ## Installation manuelle
 

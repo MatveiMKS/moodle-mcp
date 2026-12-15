@@ -19,9 +19,35 @@ Talk to the user in their language. Keep them informed of what you are doing in 
 - Before modifying a Claude Desktop or Claude Code config, say so. `configure.py desktop` makes a backup.
 - All server tools are read-only; do not add tools that submit or post anything unless the user asks.
 
+## Step 0: get the code (AGENT)
+
+Skip this step if you are already inside a clone of this repository (`server.py` and this file are in the
+current directory).
+
+Otherwise clone it into a **permanent** folder, because the Claude configs will point to it.
+Default: `moodle-mcp` in the user's home folder (`~/moodle-mcp`, i.e. `C:\Users\<name>\moodle-mcp` on Windows).
+If that folder already exists and is a clone of this repo, `git pull` instead; if it exists and is something
+else, ask the user where to put it.
+
+```bash
+git clone https://github.com/MatveiMKS/moodle-mcp.git ~/moodle-mcp
+cd ~/moodle-mcp
+```
+
+In Windows PowerShell, `~` is not expanded for `git`: use `"$HOME\moodle-mcp"` instead.
+
+No `git`? Download and extract https://github.com/MatveiMKS/moodle-mcp/archive/refs/heads/main.zip instead
+(the folder inside is `moodle-mcp-main`; rename it to `moodle-mcp`).
+
+All following commands run from that folder.
+
 ## Step 1: install (AGENT)
 
-Requires Python ≥ 3.10. From the repository root:
+Requires Python ≥ 3.10 (`python --version`, or `python3`/`py` depending on the system). If no suitable
+Python is installed, tell the user (USER step): install it from https://www.python.org/downloads/
+(on Windows, tick "Add python.exe to PATH"), then tell you when it's done.
+
+From the repository root:
 
 ```bash
 python -m venv .venv
