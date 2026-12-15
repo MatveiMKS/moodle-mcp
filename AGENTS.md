@@ -43,14 +43,26 @@ All following commands run from that folder.
 
 ## Step 1: install (AGENT)
 
-Requires Python ≥ 3.10 (`python --version`, or `python3`/`py` depending on the system). If no suitable
-Python is installed, tell the user (USER step): install it from https://www.python.org/downloads/
-(on Windows, tick "Add python.exe to PATH"), then tell you when it's done.
+Requires **Python ≥ 3.10** (the `mcp` package does not install on older versions). Find a suitable interpreter,
+called `PYTHON` below, and check its version:
+
+- **Windows**: `python --version` (or `py -3 --version`).
+- **macOS**: use `python3`, since `python` usually does not exist. Watch out: Apple's `/usr/bin/python3`
+  (Command Line Tools) is often **3.9**, which is too old. Look for a newer one: `python3.13`, `python3.12`…,
+  `/opt/homebrew/bin/python3` (Homebrew, Apple Silicon), `/usr/local/bin/python3` (Homebrew Intel or
+  python.org installer).
+- **Linux**: `python3 --version`. On Debian/Ubuntu, `python3 -m venv` may fail until the user installs
+  `python3-venv` (`sudo apt install python3-venv`): that needs their password, so it's a USER step.
+
+If no Python ≥ 3.10 exists, tell the user (USER step) to install one, then wait:
+- Windows / macOS: https://www.python.org/downloads/ (on Windows, tick "Add python.exe to PATH").
+  On macOS, `brew install python` also works if they use Homebrew.
+- Linux: their package manager (e.g. `sudo apt install python3 python3-venv`).
 
 From the repository root:
 
 ```bash
-python -m venv .venv
+PYTHON -m venv .venv
 # Windows
 .venv\Scripts\python -m pip install -r requirements.txt
 # macOS / Linux
@@ -59,7 +71,7 @@ python -m venv .venv
 
 Below, `PY` means `.venv\Scripts\python` (Windows) or `.venv/bin/python` (macOS/Linux).
 
-Sanity check: `PY -c "import server"` must succeed. (On Windows, `tzdata` is required for time zones;
+Sanity check: `PY -c "import server"` must succeed, and `PY --version` must show ≥ 3.10. (On Windows, `tzdata` is required for time zones;
 it's in requirements.txt.)
 
 If `.env` already contains `MOODLE_TOKEN`, run `PY configure.py check`. If it prints `OK`, skip to step 4.
@@ -72,8 +84,9 @@ browser cannot open, and the user copies that link.
 
 AGENT: run `PY configure.py url` and give the printed URL to the user with this message:
 
-> 1. In Chrome or Edge, log in to https://lms.univ-cotedazur.fr/2026 as usual.
-> 2. Open a **new tab**, press **F12** (developer tools) and go to the **Network** tab. Check **Preserve log**.
+> 1. In **Chrome or Edge** (preferably not Safari), log in to https://lms.univ-cotedazur.fr/2026 as usual.
+> 2. Open a **new tab**, open the developer tools (**F12** on Windows/Linux, **⌥⌘I** on Mac) and go to the
+>    **Network** tab. Check **Preserve log**.
 > 3. In that same tab, open this address: `<URL printed by configure.py url>`
 > 4. In the Network list, click the request named **launch.php**. Under **Headers → Response Headers**,
 >    copy the value of **location**. It starts with `moodlemobile://token=`.
@@ -83,6 +96,10 @@ AGENT: run `PY configure.py url` and give the printed URL to the user with this 
 Notes for you:
 - If the page just shows a normal Moodle page and no `launch.php` redirect appears, the user is probably not
   logged in in that browser, or "Preserve log" was not checked before loading. Ask them to retry.
+- If the user only has **Safari**: the developer tools are hidden by default. They must enable them first
+  (Safari > Settings > Advanced > "Show features for web developers"), then open them with ⌥⌘I. In the
+  Network tab, check "Preserve Log", load the URL and read the `Location` response header of `launch.php`.
+  Firefox works too (F12 / ⌥⌘I > Network > "Persist Logs").
 - `ERR_BLOCKED_BY_CLIENT` lines in the console come from ad blockers (analytics). Ignore them.
 - Alternative: the "Security keys" page (`/user/managetoken.php`) may list a "Moodle mobile web service" key.
   The user can copy it, then save it with `PY configure.py token "<32-char key>"`.
@@ -115,7 +132,10 @@ install), ask the user before rerunning with `--replace`. Config locations it ha
   (newer), or `%LOCALAPPDATA%\Packages\Claude_<id>\LocalCache\Roaming\Claude\` (older)
 - Windows, classic installer: `%APPDATA%\Claude\claude_desktop_config.json`
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- Linux: `~/.config/Claude/claude_desktop_config.json`
+- Linux: `~/.config/Claude/claude_desktop_config.json`. **There is no official Claude Desktop for Linux**;
+  this path is the one used by unofficial community builds and may differ. On Linux, prefer Claude Code
+  (fully supported). Only configure Desktop if the user actually runs such a build, and tell them it is
+  unofficial and untested here.
 
 If you run inside a sandboxed app and the file you edit is not the one Claude Desktop reads (the server does
 not show up after restart), run the same command from the user's own terminal instead.
@@ -126,7 +146,8 @@ The token is **not** written into these configs: `server.py` reads `.env` next t
 
 Tell the user:
 
-> Setup is done. **Fully quit** Claude Desktop (tray icon → Quit, not just closing the window) and reopen it;
+> Setup is done. **Fully quit** Claude Desktop and reopen it: on Windows, tray icon (next to the clock) → Quit;
+> on macOS, **⌘Q** (closing the window is not enough);
 > for Claude Code, start a new session. Then ask something like "What are my upcoming Moodle deadlines?".
 
 If you can, verify yourself in a new session by calling the `get_site_info` tool.

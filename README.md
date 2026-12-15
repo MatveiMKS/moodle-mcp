@@ -38,11 +38,11 @@ Tous les outils sont en lecture seule : le serveur ne remet rien et ne poste rie
 ### 1. Environnement
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv                                         # Windows : python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt          # Windows : .venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-Python 3.10 ou plus. Le SDK `mcp` est épinglé en version 1.x (la 2.x a renommé FastMCP). Dans la suite, `PY` désigne le Python du venv.
+Python 3.10 ou plus (sur Mac, utilisez `python3`, et attention : celui d'Apple est souvent en 3.9, trop ancien). Le SDK `mcp` est épinglé en version 1.x (la 2.x a renommé FastMCP). Dans la suite, `PY` désigne le Python du venv.
 
 ### 2. Obtenir votre jeton
 
@@ -64,7 +64,7 @@ Le jeton donne accès à votre compte Moodle comme l'appli mobile. Il reste dans
 
 ### 3a. Utilisation locale (Claude Desktop, Claude Code)
 
-**Claude Desktop :** `PY configure.py desktop` ajoute le serveur au bon `claude_desktop_config.json`, après en avoir fait une sauvegarde. Il gère macOS, Linux, Windows avec l'installeur classique (`%APPDATA%\Claude`) et Windows avec la version du Microsoft Store (`%LOCALAPPDATA%\Claude-Data\claude_<id>`). Quittez complètement Claude Desktop (icône de la barre des tâches, Quitter), puis rouvrez-le.
+**Claude Desktop :** `PY configure.py desktop` ajoute le serveur au bon `claude_desktop_config.json`, après en avoir fait une sauvegarde. Il gère macOS, Linux (Claude Desktop n'y existe qu'en version non officielle), Windows avec l'installeur classique (`%APPDATA%\Claude`) et Windows avec la version du Microsoft Store (`%LOCALAPPDATA%\Claude-Data\claude_<id>`). Quittez complètement Claude Desktop (icône de la barre des tâches, Quitter), puis rouvrez-le.
 
 **Claude Code :** `PY configure.py claude-code` affiche la commande `claude mcp add …` à lancer.
 
